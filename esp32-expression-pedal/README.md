@@ -148,6 +148,22 @@ In AmpliTube assegnate il **CC 20** al bypass/on-off del blocco wah con il
 MIDI Learn (pannello CONTROL del wah). Alla connessione il firmware invia
 subito anche lo stato corrente del wah.
 
+Attenzione al MIDI Learn: AmpliTube cattura il primo CC che riceve, quindi se
+muovete il pedale durante il Learn viene appreso il CC 11 (Expression) invece
+del CC 20. In quel caso, dalla cartella `esp32-expression-pedal`, usate lo
+sketch temporaneo in `../tools/learn_cc20` (invia solo CC 20, 127/0 alternati
+ogni 1,5 s, nessun CC 11):
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 ../tools/learn_cc20
+arduino-cli upload -p <porta> --fqbn esp32:esp32:esp32 ../tools/learn_cc20
+```
+
+Ricollegate il Bluetooth, attivate il Learn del bypass in AmpliTube, aspettate
+2-3 secondi senza toccare il pedale, salvate il preset di AmpliTube e
+ricaricate il firmware principale. Dopo ogni upload la connessione BLE cade e
+va rifatta da Configurazione Bluetooth.
+
 Nota: se all'accensione il pedale è già a fondo corsa, dopo 1 secondo lo
 stato del wah viene commutato come previsto. Dopo un toggle bisogna risalire
 (almeno valore 4) prima di poter commutare di nuovo, per evitare oscillazioni
