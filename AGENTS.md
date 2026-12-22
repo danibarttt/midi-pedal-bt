@@ -166,3 +166,14 @@ print(s.read(8000).decode(errors='replace')); s.close()
   misure col calibro), uso prolungato con power bank.
 - Dopo modifiche al codice: compilare, ricaricare, aggiornare README,
   committare e pushare su `main`.
+
+## Troubleshooting rapido
+
+- Display nero: quasi sempre cavo/jumper del display difettoso o VCC/GND
+  invertiti; verificare scan I2C (deve trovare 0x3C su SDA=21/SCL=22).
+- Display acceso ma numero/`raw` fermi: filo del potenziometro allentato
+  (rosso su GPIO34, bianco 3V3, nero GND); controllare i fili con USB staccata.
+- `BT: in attesa`: dopo ogni upload la connessione BLE cade, ricollegare da
+  Configurazione Bluetooth.
+- Bypass che commuta da solo: è lo sketch `tools/learn_cc20` caricato; ricaricare
+  il firmware principale.
