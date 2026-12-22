@@ -76,8 +76,8 @@ usa lo sketch temporaneo che invia SOLO CC 20.
    `Wah Bypass` → **LEARN** → aspetta 2-3 s senza toccare il pedale → **OK**.
 4. Salva il preset.
 5. Ricarico il firmware normale; ricollega il BLE.
-6. Muovi il pedale: `WAH ON` e wah attivo; tienilo a fondo corsa >1 s:
-   `WAH OFF` e wah bypassato; muovi di nuovo: si riaccende.
+6. Muovi il pedale: display `ACCESO` e wah attivo; tienilo a fondo corsa >1 s:
+   display `SPENTO` e wah bypassato; muovi di nuovo: si riaccende.
 
 ## Verifica e troubleshooting
 
@@ -98,5 +98,5 @@ usa lo sketch temporaneo che invia SOLO CC 20.
   `tools/learn_cc20`; ricaricare il firmware principale.
 - Se il display resta nero: cavo/jumper del display o VCC/GND invertiti.
 - Se `raw`/valore non cambiano: filo del potenziometro allentato.
-- Il display mostra `WAH ON`/`WAH OFF` in alto a destra e
-  `BT: connesso`/`BT: in attesa` in alto a sinistra.
+- Il display mostra `BT: connesso`/`BT: in attesa` in alto,
+  `ACCESO`/`SPENTO` in grande e il valore `MIDI <n>` in piccolo (se acceso).

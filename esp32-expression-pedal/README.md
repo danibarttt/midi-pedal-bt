@@ -3,8 +3,9 @@
 Firmware per un pedale di espressione DIY basato su ESP32: legge un potenziometro
 (M-Audio EX-P) su GPIO34 e invia la posizione come MIDI Control Change 11
 (Expression), canale 1, valori 0-127, via Bluetooth LE MIDI.
-Un display OLED 0,96" I2C mostra stato Bluetooth, valore MIDI, lettura ADC
-grezza filtrata, minimo e massimo visti (per la calibrazione) e una barra.
+Un display OLED 0,96" I2C mostra lo stato Bluetooth (`BT: connesso` / `BT: in
+attesa`), lo stato del wah (`ACCESO` / `SPENTO` in grande) e in piccolo il
+valore MIDI corrente inviato (solo quando il wah è acceso).
 
 ## Hardware
 
@@ -86,22 +87,17 @@ CP2102.
 
 ## Calibrazione
 
-1. Carica il firmware e apri il pedale in una posizione qualsiasi: il display
-   mostra `min` e `max` visti dall'accensione.
-2. Muovi il pedale tutto su e tutto giù lentamente, più volte.
-3. Leggi i valori `min` e `max` sul display.
-4. Apri `esp32-expression-pedal.ino` e imposta `ADC_MIN` e `ADC_MAX` con i
-   valori letti (es. `ADC_MIN = 120; ADC_MAX = 3950;`).
-   Se il pedale funziona al contrario (valore 127 a pedale sollevato),
-   imposta `INVERTI = true`.
-5. Ricompila e ricarica il firmware.
-
-Valori misurati sul prototipo (M-Audio EX-P): `ADC_MIN = 0`, `ADC_MAX = 3825`,
-`INVERTI = false` (valore MIDI 0 a pedale giù, 127 a pedale su).
+Il display del firmware normale mostra solo stato BT, stato wah e valore MIDI.
+I valori di calibrazione sono già impostati nel codice per il prototipo
+(M-Audio EX-P): `ADC_MIN = 0`, `ADC_MAX = 3825`, `INVERTI = false`
+(valore MIDI 0 a pedale giù, 127 a pedale su).
 Cavo del pedale: filo rosso = cursore (GPIO34), nero = GND, bianco = 3V3.
 
-I valori `min`/`max` sono solo per la calibrazione: non vengono salvati in
-flash, quindi vanno letti dal display e scritti nel codice.
+Per ricalibrare (se si cambia potenziometro/pedale): aggiungere
+temporaneamente al display `raw`/`min`/`max` (o usare uno sketch di diagnostica
+seriale che stampa `analogRead(34)`), muovere il pedale tutto su e tutto giù,
+leggere i valori e impostarli in `ADC_MIN`/`ADC_MAX`; se il valore va al
+contrario impostare `INVERTI = true`, poi ricompilare e ricaricare.
 
 ## Display nero o immagine spostata
 
@@ -145,7 +141,7 @@ più di 1 secondo. A ogni cambio di stato viene inviato un Control Change sul
 **CC 20** (canale 1). Attenzione: il parametro `Wah Bypass` di AmpliTube è
 invertito, quindi il firmware invia **0 = wah acceso** (non bypassato) e
 **127 = wah spento** (bypassato). Sul display
-compare `WAH ON` / `WAH OFF` in alto a destra.
+compare `ACCESO` / `SPENTO` e, se acceso, il valore MIDI in piccolo.
 
 In AmpliTube l'assegnazione va fatta nella schermata **Impostazioni → CONTROL →
 CONTROL CHANGE → PRESET**, sulla riga **Wah Bypass** con **CC 20** (Receive

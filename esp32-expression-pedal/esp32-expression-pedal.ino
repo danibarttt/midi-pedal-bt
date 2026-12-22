@@ -39,8 +39,6 @@ const bool INVERTI = false;     // true se il pedale funziona al contrario
 float filtrato = 0;
 int ultimoValore = -1;
 int valore = 0;
-int minLetto = 4095;
-int maxLetto = 0;
 unsigned long ultimoDisegno = 0;
 
 // Stato del wah: si spegne dopo >1 s a fondo corsa e si riaccende appena
@@ -63,22 +61,19 @@ void disegna(bool connesso) {
 
   display.setFont(u8g2_font_6x10_tf);
   display.drawStr(0, 9, connesso ? "BT: connesso" : "BT: in attesa");
-  display.drawStr(82, 9, wahAttivo ? "WAH ON" : "WAH OFF");
 
-  display.setFont(u8g2_font_logisoso24_tn);
-  snprintf(buf, sizeof(buf), "%d", valore);
-  display.drawStr(0, 46, buf);
+  // Stato del wah in grande
+  display.setFont(u8g2_font_10x20_tf);
+  display.drawStr(0, 38, wahAttivo ? "ACCESO" : "SPENTO");
 
+  // Valore MIDI corrente in piccolo (solo se il wah e' acceso)
   display.setFont(u8g2_font_6x10_tf);
-  snprintf(buf, sizeof(buf), "raw %d", (int)filtrato);
-  display.drawStr(70, 24, buf);
-  snprintf(buf, sizeof(buf), "min %d", minLetto);
-  display.drawStr(70, 35, buf);
-  snprintf(buf, sizeof(buf), "max %d", maxLetto);
-  display.drawStr(70, 46, buf);
-
-  display.drawFrame(0, 52, 128, 12);
-  display.drawBox(2, 54, map(valore, 0, 127, 0, 124), 8);
+  if (wahAttivo) {
+    snprintf(buf, sizeof(buf), "MIDI %d", valore);
+  } else {
+    snprintf(buf, sizeof(buf), "MIDI --");
+  }
+  display.drawStr(0, 60, buf);
 
   display.sendBuffer();
 }
@@ -100,8 +95,6 @@ void loop() {
   filtrato = filtrato * 0.85f + grezzo * 0.15f;
 
   int f = (int)filtrato;
-  if (f < minLetto) minLetto = f;
-  if (f > maxLetto) maxLetto = f;
 
   if (ADC_MAX > ADC_MIN) {
     valore = map(f, ADC_MIN, ADC_MAX, 0, 127);

@@ -9,7 +9,9 @@ Leggere prima di modificare qualsiasi cosa.
   e invia la posizione come **MIDI CC 11 (Expression), canale 1, 0-127** via
   **BLE MIDI**.
 - Display OLED 0,96" I2C 128x64 (SSD1306, 0x3C, funziona col driver SSD1306
-  di U8g2) con stato BT, valore grande, `raw`/`min`/`max` e barra.
+  di U8g2) che mostra solo: stato BT (`BT: connesso` / `BT: in attesa`),
+  stato wah in grande (`ACCESO` / `SPENTO`) e valore MIDI corrente in piccolo
+  (`MIDI 64`, oppure `MIDI --` se spento).
 - Ricevente: MacBook, **AmpliTube 5 standalone**, controllo wah via MIDI Learn.
 - Repo GitHub: https://github.com/danibarttt/midi-pedal-bt (branch `main`,
   account `danibarttt`).
@@ -127,8 +129,8 @@ print(s.read(8000).decode(errors='replace')); s.close()
     notifiche BLE MIDI.
   - Al boot il wah parte ON; se il pedale è già a 0 dopo 1 s si spegne, e si
     riaccende al primo movimento.
-  - Display: in alto a destra compare `WAH ON` / `WAH OFF` accanto a
-    `BT: connesso`/`BT: in attesa`.
+  - Display: `BT: connesso`/`BT: in attesa` in alto, `ACCESO`/`SPENTO` in
+    grande, `MIDI <valore>` in piccolo se acceso (`MIDI --` se spento).
 - Display ridisegnato ogni ~60 ms; loop con `delay(5)`; nessun overflow noto.
 
 ## AmpliTube 5 / macOS: cose imparate
@@ -193,7 +195,7 @@ print(s.read(8000).decode(errors='replace')); s.close()
 
 - Display nero: quasi sempre cavo/jumper del display difettoso o VCC/GND
   invertiti; verificare scan I2C (deve trovare 0x3C su SDA=21/SCL=22).
-- Display acceso ma numero/`raw` fermi: filo del potenziometro allentato
+- Display acceso ma valore MIDI fermo: filo del potenziometro allentato
   (rosso su GPIO34, bianco 3V3, nero GND); controllare i fili con USB staccata.
 - `BT: in attesa`: dopo ogni upload la connessione BLE cade, ricollegare da
   Configurazione Bluetooth.
