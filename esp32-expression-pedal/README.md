@@ -96,7 +96,7 @@ CP2102.
    imposta `INVERTI = true`.
 5. Ricompila e ricarica il firmware.
 
-Valori misurati sul prototipo (M-Audio EX-P): `ADC_MIN = 0`, `ADC_MAX = 3828`,
+Valori misurati sul prototipo (M-Audio EX-P): `ADC_MIN = 0`, `ADC_MAX = 3825`,
 `INVERTI = false` (valore MIDI 0 a pedale giù, 127 a pedale su).
 Cavo del pedale: filo rosso = cursore (GPIO34), nero = GND, bianco = 3V3.
 

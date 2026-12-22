@@ -26,7 +26,7 @@ const int MIDI_CC = 11;         // CC 11 = Expression
 // Calibrazione: leggi min e max sul display muovendo il pedale
 // tutto su e tutto giu, poi scrivili qui
 int ADC_MIN = 0;
-int ADC_MAX = 3828;
+int ADC_MAX = 3825;
 const bool INVERTI = false;     // true se il pedale funziona al contrario
 
 float filtrato = 0;
