@@ -164,10 +164,11 @@ Ricollegate il Bluetooth, attivate il Learn del bypass in AmpliTube, aspettate
 ricaricate il firmware principale. Dopo ogni upload la connessione BLE cade e
 va rifatta da Configurazione Bluetooth.
 
-Nota: se all'accensione il pedale è già a fondo corsa, dopo 1 secondo lo
-stato del wah viene commutato come previsto. Dopo un toggle bisogna risalire
-(almeno valore 4) prima di poter commutare di nuovo, per evitare oscillazioni
-dovute al rumore dell'ADC a fondo corsa.
+Nota: all'accensione il wah parte acceso (`WAH ON`) e il toggle è disarmato:
+se il pedale è già a fondo corsa non succede nulla. Per commutare bisogna
+risalire (almeno valore 4) e poi tenere il pedale a fondo corsa per più di
+1 secondo. Dopo ogni toggle bisogna risalire almeno a valore 4 prima di poter
+commutare di nuovo, per evitare oscillazioni dovute al rumore dell'ADC.
 
 Ogni volta che si ricarica il firmware la scheda si riavvia e la connessione
 BLE cade: riconnettersi dalla finestra Configurazione Bluetooth di macOS.

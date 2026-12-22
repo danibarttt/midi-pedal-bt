@@ -45,7 +45,10 @@ bool wahAttivo = true;
 bool inviatoStatoWah = false;
 bool inZero = false;
 bool zeroGiaTrig = false;
-bool wahArmato = true;
+// Al boot il toggle e' disarmato: se il pedale parte gia' a fondo corsa
+// il wah resta acceso (WAH ON) invece di spegnersi dopo 1 secondo.
+// Si arma risalendo almeno a SOGLIA_RIARMO.
+bool wahArmato = false;
 unsigned long inizioZero = 0;
 
 void disegna(bool connesso) {

@@ -118,7 +118,8 @@ print(s.read(8000).decode(errors='replace')); s.close()
   - Isteresi: dopo un toggle bisogna risalire almeno a valore 4
     (`SOGLIA_RIARMO`) prima di poter riarmare, per evitare toggle ripetuti per
     il rumore a fondo corsa.
-  - Se all'accensione il pedale è già a fondo corsa, dopo 1 s il wah commuta.
+  - Al boot `wahArmato = false`: se il pedale parte già a fondo corsa il wah
+    resta ON e non commuta; bisogna risalire e poi tenere giù >1 s.
   - Display: in alto a destra compare `WAH ON` / `WAH OFF` accanto a
     `BT: connesso`/`BT: in attesa`.
 - Display ridisegnato ogni ~60 ms; loop con `delay(5)`; nessun overflow noto.
