@@ -50,6 +50,12 @@ bool inviatoStatoWah = false;
 bool inZero = false;
 bool zeroGiaTrig = false;
 unsigned long inizioZero = 0;
+// Gestione connessione: rinvia lo stato del wah poco dopo il collegamento
+// (il primo messaggio inviato subito alla connessione puo' andare perso
+// perche' il Mac non ha ancora sottoscritto le notifiche MIDI).
+bool connessoPrec = false;
+bool reinvioStatoWah = false;
+unsigned long oraConnessione = 0;
 
 void disegna(bool connesso) {
   char buf[16];
@@ -111,13 +117,21 @@ void loop() {
 
   bool connesso = BLEMidiServer.isConnected();
   unsigned long ora = millis();
+  if (connesso && !connessoPrec) {
+    oraConnessione = ora;
+    reinvioStatoWah = true;
+  }
+  connessoPrec = connesso;
 
   // Auto-engage del wah: appena il pedale esce dal fondo corsa (valore > 0)
-  // il wah si accende; resta a fondo corsa per piu' di 1 secondo e si spegne.
+  // invia SEMPRE CC20 = ON (0), anche se lo stato interno e' gia' ON: cosi'
+  // il ricevitore non resta disallineato se ha perso un messaggio.
+  // Restando a fondo corsa per piu' di 1 secondo invia CC20 = OFF (127).
   if (valore > 0) {
+    bool uscitaDaZero = inZero;
     inZero = false;
     zeroGiaTrig = false;
-    if (!wahAttivo) {
+    if (!wahAttivo || uscitaDaZero) {
       wahAttivo = true;
       if (connesso) {
         BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, VALORE_WAH_ON);
@@ -153,6 +167,15 @@ void loop() {
     if (!inviatoStatoWah) {
       BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? VALORE_WAH_ON : VALORE_WAH_OFF);
       inviatoStatoWah = true;
+    }
+    // Rinvia stato e posizione 500 ms dopo la connessione, quando le
+    // notifiche BLE MIDI sono sicuramente attive sul lato Mac.
+    if (reinvioStatoWah && ora - oraConnessione > 500) {
+      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? VALORE_WAH_ON : VALORE_WAH_OFF);
+      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC, valore);
+      ultimoValore = valore;
+      inviatoStatoWah = true;
+      reinvioStatoWah = false;
     }
   }
 

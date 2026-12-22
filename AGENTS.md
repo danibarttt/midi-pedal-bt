@@ -113,12 +113,18 @@ print(s.read(8000).decode(errors='replace')); s.close()
   disconnesso).
 - **Auto-engage wah (bypass)** su **CC 20** canale 1, assegnato in AmpliTube
   al parametro **Wah Bypass** (CONTROL → CONTROL CHANGE → PRESET, riga
-  `Wah Bypass`, CC 20, Receive Channel 1, min 0% max 100%, Latch OFF).
-  Attenzione: `Wah Bypass` è invertito, quindi il firmware invia
-  **0 = wah acceso** (`VALORE_WAH_ON`) e **127 = wah spento** (`VALORE_WAH_OFF`).
-  Appena il pedale esce dal fondo corsa (valore > 0) si accende; restando a
-  fondo corsa (valore 0) per più di **1000 ms** si spegne.
-  Alla connessione viene inviato anche lo stato corrente del wah.
+  `Wah Bypass`, CC 20, Receive Channel 1, min 0% max 100%).
+  Verificato con sketch di test (`/tmp/cc20test`): **CC 20 = 0 → wah acceso**,
+  **CC 20 = 127 → wah spento** (quindi `VALORE_WAH_ON = 0`,
+  `VALORE_WAH_OFF = 127`).
+  - Appena il pedale esce dal fondo corsa (valore > 0) il firmware invia
+    **sempre** CC 20 = 0 (anche se lo stato interno è già ON), così il
+    ricevitore non resta disallineato se perde un messaggio.
+  - Restando a fondo corsa (valore 0) per più di **1000 ms** invia
+    CC 20 = 127 (spento).
+  - Alla connessione invia subito lo stato e lo **rinvia dopo 500 ms**, perché
+    il primo messaggio può andare perso prima che il Mac sottoscriva le
+    notifiche BLE MIDI.
   - Al boot il wah parte ON; se il pedale è già a 0 dopo 1 s si spegne, e si
     riaccende al primo movimento.
   - Display: in alto a destra compare `WAH ON` / `WAH OFF` accanto a
