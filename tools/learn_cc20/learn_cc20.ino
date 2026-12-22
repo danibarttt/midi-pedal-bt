@@ -11,7 +11,7 @@ void setup() {
 void loop() {
   static unsigned long ultimo = 0;
   static int stato = 0;
-  if (BLEMidiServer.isConnected() && millis() - ultimo > 1500) {
+  if (BLEMidiServer.isConnected() && millis() - ultimo > 1000) {
     ultimo = millis();
     stato = !stato;
     uint8_t v = stato ? 127 : 0;

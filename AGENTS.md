@@ -143,7 +143,7 @@ print(s.read(8000).decode(errors='replace')); s.close()
 - **Problema MIDI Learn del CC 20**: AmpliTube cattura il primo CC che arriva;
   muovendo il pedale arriva subito il CC 11 e Learn si chiude. Per imparare il
   CC 20 usare lo sketch temporaneo **`tools/learn_cc20`** (invia solo CC 20,
-  127/0 alternati ogni 1,5 s, nessun CC 11; display spento), poi ricollegare
+  127/0 alternati ogni 1 s, nessun CC 11; display spento), poi ricollegare
   BLE, fare Learn aspettando 2-3 s senza toccare il pedale, **salvare il preset
   di AmpliTube** (le assegnazioni MIDI sono legate al preset!), e ricaricare il
   firmware principale. Comandi:

@@ -43,7 +43,7 @@ usa lo sketch temporaneo che invia SOLO CC 20.
    arduino-cli compile --fqbn esp32:esp32:esp32 tools/learn_cc20
    arduino-cli upload -p /dev/cu.usbserial-0001 --fqbn esp32:esp32:esp32 tools/learn_cc20
    ```
-   (Lo sketch invia CC 20 con valori 127/0 alternati ogni 1,5 s e nessun
+   (Lo sketch invia CC 20 con valori 127/0 alternati ogni 1 s e nessun
    CC 11. Il display resta spento: è normale.)
 3. Guida l'utente (in italiano):
    1. Ricollega il pedale: **Utility Audio MIDI → Finestra → Mostra MIDI
@@ -58,7 +58,7 @@ usa lo sketch temporaneo che invia SOLO CC 20.
    5. Verifica che la riga risulti `Wah Bypass | 20 | 0% | 100% | 5 | OFF`
       (o valori equivalenti) e premi **OK**.
    6. **Salva il preset** di AmpliTube (Save / Save As) e verifica che il
-      bypass commuti una volta ogni ~1,5 s (normale con lo sketch di test).
+      bypass commuti una volta ogni ~1 s (normale con lo sketch di test).
 4. Quando l'utente conferma, ricarica il firmware principale:
    ```bash
    arduino-cli compile --fqbn esp32:esp32:esp32 esp32-expression-pedal
@@ -94,7 +94,7 @@ usa lo sketch temporaneo che invia SOLO CC 20.
 - Se si è assegnato per errore il selettore `AUTO / ON / OFF` del modello di
   wah: è un controllo a 3 stati, non il bypass; rifare il Learn sulla riga
   `Wah Bypass`.
-- Se il bypass commuta da solo ogni 1,5 s: è rimasto caricato lo sketch
+- Se il bypass commuta da solo ogni 1 s: è rimasto caricato lo sketch
   `tools/learn_cc20`; ricaricare il firmware principale.
 - Se il display resta nero: cavo/jumper del display o VCC/GND invertiti.
 - Se `raw`/valore non cambiano: filo del potenziometro allentato.

@@ -156,7 +156,7 @@ Attenzione al MIDI Learn: AmpliTube cattura il primo CC che riceve, quindi se
 muovete il pedale durante il Learn viene appreso il CC 11 (Expression) invece
 del CC 20. In quel caso, dalla cartella `esp32-expression-pedal`, usate lo
 sketch temporaneo in `../tools/learn_cc20` (invia solo CC 20, 127/0 alternati
-ogni 1,5 s, nessun CC 11):
+ogni 1 s, nessun CC 11):
 
 ```bash
 arduino-cli compile --fqbn esp32:esp32:esp32 ../tools/learn_cc20
