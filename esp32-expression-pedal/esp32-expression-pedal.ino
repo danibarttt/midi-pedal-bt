@@ -102,6 +102,9 @@ void loop() {
   }
   valore = constrain(valore, 0, 127);
   if (INVERTI) valore = 127 - valore;
+  // Aggancia a 0 i valori minimi: evita che il rumore dell'ADC a fondo corsa
+  // invii CC 11 a raffica (0/1), cosa che confonde il MIDI Learn di AmpliTube
+  if (valore <= SOGLIA_FONDO) valore = 0;
 
   bool connesso = BLEMidiServer.isConnected();
   unsigned long ora = millis();
