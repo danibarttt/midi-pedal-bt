@@ -111,9 +111,13 @@ print(s.read(8000).decode(errors='replace')); s.close()
 - **CC 11** (Expression) canale 1 inviato solo quando cambia; alla riconnessione
   viene reinviato subito il valore corrente (`ultimoValore = -1` quando
   disconnesso).
-- **Auto-engage wah (bypass)** su **CC 20** canale 1: appena il pedale esce
-  dal fondo corsa (valore > 0) il wah si accende (`127 = WAH ON`); restando a
-  fondo corsa (valore 0) per più di **1000 ms** si spegne (`0 = WAH OFF`).
+- **Auto-engage wah (bypass)** su **CC 20** canale 1, assegnato in AmpliTube
+  al parametro **Wah Bypass** (CONTROL → CONTROL CHANGE → PRESET, riga
+  `Wah Bypass`, CC 20, Receive Channel 1, min 0% max 100%, Latch OFF).
+  Attenzione: `Wah Bypass` è invertito, quindi il firmware invia
+  **0 = wah acceso** (`VALORE_WAH_ON`) e **127 = wah spento** (`VALORE_WAH_OFF`).
+  Appena il pedale esce dal fondo corsa (valore > 0) si accende; restando a
+  fondo corsa (valore 0) per più di **1000 ms** si spegne.
   Alla connessione viene inviato anche lo stato corrente del wah.
   - Al boot il wah parte ON; se il pedale è già a 0 dopo 1 s si spegne, e si
     riaccende al primo movimento.
@@ -154,11 +158,12 @@ print(s.read(8000).decode(errors='replace')); s.close()
 ## Stato attuale / TODO
 
 - Firmware principale completo e funzionante: lettura pedale, calibrazione,
-  display, BLE MIDI, CC 11 wah, toggle CC 20 con isteresi.
-- **In corso**: assegnazione del CC 20 al bypass del wah in AmpliTube
-  (Daniele sta usando lo sketch `tools/learn_cc20` e cercando il Learn sul
-  bypass; salvare il preset). Dopo il Learn va ricaricato il firmware
-  principale e ricollegato il BLE.
+  display, BLE MIDI, CC 11 wah, auto-engage wah su CC 20 (0 = ON, 127 = OFF).
+- Assegnazione AmpliTube verificata nello screenshot: PRESET controlla
+  `Wah Wah` = CC 11 e `Wah Bypass` = CC 20 (canale 1, min 0%, max 100%,
+  Latch OFF). Il bypass non si spegneva perché i valori erano invertiti:
+  il firmware ora manda 0 per ON e 127 per OFF. Il preset AmpliTube va salvato
+  dopo ogni modifica.
 - Non ancora fatto: enclosure 3D (fuori ambito finché non richiesto; servono
   misure col calibro), uso prolungato con power bank.
 - Dopo modifiche al codice: compilare, ricaricare, aggiornare README,

@@ -142,12 +142,15 @@ e che l'indirizzo I2C sia 0x3C.
 Il wah si accende automaticamente appena il pedale esce dal fondo corsa
 (valore MIDI > 0) e si spegne tenendo il pedale a fondo corsa (valore 0) per
 più di 1 secondo. A ogni cambio di stato viene inviato un Control Change sul
-**CC 20** (canale 1): **127 = wah acceso**, **0 = wah spento**. Sul display
+**CC 20** (canale 1). Attenzione: il parametro `Wah Bypass` di AmpliTube è
+invertito, quindi il firmware invia **0 = wah acceso** (non bypassato) e
+**127 = wah spento** (bypassato). Sul display
 compare `WAH ON` / `WAH OFF` in alto a destra.
 
-In AmpliTube assegnate il **CC 20** al bypass/on-off del blocco wah con il
-MIDI Learn (pannello CONTROL del wah). Alla connessione il firmware invia
-subito anche lo stato corrente del wah.
+In AmpliTube l'assegnazione va fatta nella schermata **Impostazioni → CONTROL →
+CONTROL CHANGE → PRESET**, sulla riga **Wah Bypass** con **CC 20** (Receive
+Channel 1), tramite il pulsante **LEARN** (con Min 0%, Max 100%, Latch OFF).
+Alla connessione il firmware invia subito anche lo stato corrente del wah.
 
 Attenzione al MIDI Learn: AmpliTube cattura il primo CC che riceve, quindi se
 muovete il pedale durante il Learn viene appreso il CC 11 (Expression) invece

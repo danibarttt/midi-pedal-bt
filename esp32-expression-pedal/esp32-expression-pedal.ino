@@ -22,7 +22,11 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
 const int PIN_PEDALE = 34;      // ADC1, solo ingresso
 const int MIDI_CHANNEL = 0;     // canale 1 (la libreria conta da 0)
 const int MIDI_CC = 11;         // CC 11 = Expression
-const int MIDI_CC_WAH = 20;     // CC per accendere/spegnere il wah
+const int MIDI_CC_WAH = 20;     // CC per accendere/spegnere il wah (parametro "Wah Bypass" di AmpliTube)
+// In AmpliTube "Wah Bypass" e' invertito rispetto allo stato del wah:
+// 0 = non bypassato (wah acceso), 127 = bypassato (wah spento).
+const int VALORE_WAH_ON = 0;
+const int VALORE_WAH_OFF = 127;
 const unsigned long TEMPO_ZERO_WAH = 1000; // ms a fondo corsa prima di spegnere
 const int SOGLIA_FONDO = 1;     // valore MIDI considerato fondo corsa
 
@@ -116,7 +120,7 @@ void loop() {
     if (!wahAttivo) {
       wahAttivo = true;
       if (connesso) {
-        BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, 127);
+        BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, VALORE_WAH_ON);
         inviatoStatoWah = true;
       }
     }
@@ -130,7 +134,7 @@ void loop() {
       if (wahAttivo) {
         wahAttivo = false;
         if (connesso) {
-          BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, 0);
+          BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, VALORE_WAH_OFF);
           inviatoStatoWah = true;
         }
       }
@@ -147,7 +151,7 @@ void loop() {
       ultimoValore = valore;
     }
     if (!inviatoStatoWah) {
-      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? 127 : 0);
+      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? VALORE_WAH_ON : VALORE_WAH_OFF);
       inviatoStatoWah = true;
     }
   }
