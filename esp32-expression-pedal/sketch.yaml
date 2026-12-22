@@ -1,0 +1,10 @@
+default_fqbn: esp32:esp32:esp32
+profiles:
+  pedale:
+    fqbn: esp32:esp32:esp32
+    platforms:
+      - platform: esp32:esp32 (3.3.12)
+    libraries:
+      - U8g2 (2.36.19)
+      - ESP32-BLE-MIDI (0.4.0)
+      - NimBLE-Arduino (2.6.1)
