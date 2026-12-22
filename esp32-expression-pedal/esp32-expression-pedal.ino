@@ -136,6 +136,8 @@ void loop() {
       if (connesso) {
         BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, VALORE_WAH_ON);
         inviatoStatoWah = true;
+        // Lascia il tempo al BLE di trasmettere prima del prossimo CC11
+        delay(10);
       }
     }
   } else {
@@ -150,6 +152,7 @@ void loop() {
         if (connesso) {
           BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, VALORE_WAH_OFF);
           inviatoStatoWah = true;
+          delay(10);
         }
       }
     }
