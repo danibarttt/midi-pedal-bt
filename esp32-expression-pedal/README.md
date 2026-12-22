@@ -149,7 +149,12 @@ MIDI Learn (pannello CONTROL del wah). Alla connessione il firmware invia
 subito anche lo stato corrente del wah.
 
 Nota: se all'accensione il pedale è già a fondo corsa, dopo 1 secondo lo
-stato del wah viene commutato come previsto.
+stato del wah viene commutato come previsto. Dopo un toggle bisogna risalire
+(almeno valore 4) prima di poter commutare di nuovo, per evitare oscillazioni
+dovute al rumore dell'ADC a fondo corsa.
+
+Ogni volta che si ricarica il firmware la scheda si riavvia e la connessione
+BLE cade: riconnettersi dalla finestra Configurazione Bluetooth di macOS.
 
 ## Note sul comportamento
 

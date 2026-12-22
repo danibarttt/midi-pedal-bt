@@ -24,6 +24,8 @@ const int MIDI_CHANNEL = 0;     // canale 1 (la libreria conta da 0)
 const int MIDI_CC = 11;         // CC 11 = Expression
 const int MIDI_CC_WAH = 20;     // CC per accendere/spegnere il wah
 const unsigned long TEMPO_ZERO_WAH = 1000; // ms a fondo corsa per il toggle
+const int SOGLIA_FONDO = 1;     // valore MIDI considerato fondo corsa
+const int SOGLIA_RIARMO = 4;    // bisogna risalire almeno a questo valore prima di un altro toggle
 
 // Calibrazione: leggi min e max sul display muovendo il pedale
 // tutto su e tutto giu, poi scrivili qui
@@ -43,6 +45,7 @@ bool wahAttivo = true;
 bool inviatoStatoWah = false;
 bool inZero = false;
 bool zeroGiaTrig = false;
+bool wahArmato = true;
 unsigned long inizioZero = 0;
 
 void disegna(bool connesso) {
@@ -103,15 +106,19 @@ void loop() {
   bool connesso = BLEMidiServer.isConnected();
   unsigned long ora = millis();
 
-  // Toggle del wah: pedale a valore 0 tenuto per piu' di 1 secondo
-  if (valore == 0) {
+  // Toggle del wah: pedale a fondo corsa (valore 0) tenuto per piu' di 1 secondo.
+  // Isteresi: dopo un toggle bisogna risalire almeno a SOGLIA_RIARMO per riarmare,
+  // cosi' il rumore dell'ADC a fondo corsa non fa commutare lo stato a ripetizione.
+  if (valore >= SOGLIA_RIARMO) wahArmato = true;
+  if (valore <= SOGLIA_FONDO) {
     if (!inZero) {
       inZero = true;
       inizioZero = ora;
       zeroGiaTrig = false;
-    } else if (!zeroGiaTrig && ora - inizioZero >= TEMPO_ZERO_WAH) {
+    } else if (wahArmato && !zeroGiaTrig && ora - inizioZero >= TEMPO_ZERO_WAH) {
       wahAttivo = !wahAttivo;
       zeroGiaTrig = true;
+      wahArmato = false;
       if (connesso) {
         BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? 127 : 0);
         inviatoStatoWah = true;
