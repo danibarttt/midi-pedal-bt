@@ -137,12 +137,13 @@ e che l'indirizzo I2C sia 0x3C.
 5. Se il valore MIDI non arriva, controllalo con **MIDI Monitor** di Snoize
    e verifica che il dispositivo sia connesso in Configurazione Bluetooth.
 
-## Spegnimento del wah (bypass)
+## Accensione/spegnimento del wah (auto-engage)
 
-Tenendo il pedale a fondo corsa (valore MIDI 0) per più di 1 secondo, il
-firmware alterna lo stato del wah e invia un Control Change sul **CC 20**
-(canale 1): **127 = wah acceso**, **0 = wah spento**. Sul display compare
-`WAH ON` / `WAH OFF` in alto a destra.
+Il wah si accende automaticamente appena il pedale esce dal fondo corsa
+(valore MIDI > 0) e si spegne tenendo il pedale a fondo corsa (valore 0) per
+più di 1 secondo. A ogni cambio di stato viene inviato un Control Change sul
+**CC 20** (canale 1): **127 = wah acceso**, **0 = wah spento**. Sul display
+compare `WAH ON` / `WAH OFF` in alto a destra.
 
 In AmpliTube assegnate il **CC 20** al bypass/on-off del blocco wah con il
 MIDI Learn (pannello CONTROL del wah). Alla connessione il firmware invia
@@ -164,11 +165,10 @@ Ricollegate il Bluetooth, attivate il Learn del bypass in AmpliTube, aspettate
 ricaricate il firmware principale. Dopo ogni upload la connessione BLE cade e
 va rifatta da Configurazione Bluetooth.
 
-Nota: all'accensione il wah parte acceso (`WAH ON`) e il toggle è disarmato:
-se il pedale è già a fondo corsa non succede nulla. Per commutare bisogna
-risalire (almeno valore 4) e poi tenere il pedale a fondo corsa per più di
-1 secondo. Dopo ogni toggle bisogna risalire almeno a valore 4 prima di poter
-commutare di nuovo, per evitare oscillazioni dovute al rumore dell'ADC.
+Nota: all'accensione il wah parte acceso; se il pedale è già a fondo corsa,
+dopo 1 secondo si spegne. Basta muovere il pedale perché torni acceso.
+I valori MIDI <= 1 vengono agganciati a 0 per evitare raffiche CC 11 0/1
+dovute al rumore dell'ADC a fondo corsa.
 
 Ogni volta che si ricarica il firmware la scheda si riavvia e la connessione
 BLE cade: riconnettersi dalla finestra Configurazione Bluetooth di macOS.

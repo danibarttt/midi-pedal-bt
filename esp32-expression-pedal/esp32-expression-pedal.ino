@@ -23,9 +23,8 @@ const int PIN_PEDALE = 34;      // ADC1, solo ingresso
 const int MIDI_CHANNEL = 0;     // canale 1 (la libreria conta da 0)
 const int MIDI_CC = 11;         // CC 11 = Expression
 const int MIDI_CC_WAH = 20;     // CC per accendere/spegnere il wah
-const unsigned long TEMPO_ZERO_WAH = 1000; // ms a fondo corsa per il toggle
+const unsigned long TEMPO_ZERO_WAH = 1000; // ms a fondo corsa prima di spegnere
 const int SOGLIA_FONDO = 1;     // valore MIDI considerato fondo corsa
-const int SOGLIA_RIARMO = 4;    // bisogna risalire almeno a questo valore prima di un altro toggle
 
 // Calibrazione: leggi min e max sul display muovendo il pedale
 // tutto su e tutto giu, poi scrivili qui
@@ -40,15 +39,12 @@ int minLetto = 4095;
 int maxLetto = 0;
 unsigned long ultimoDisegno = 0;
 
-// Stato del wah: si alterna tenendo il pedale a valore 0 per piu' di 1 secondo
+// Stato del wah: si spegne dopo >1 s a fondo corsa e si riaccende appena
+// il pedale esce dal fondo corsa (auto-engage)
 bool wahAttivo = true;
 bool inviatoStatoWah = false;
 bool inZero = false;
 bool zeroGiaTrig = false;
-// Al boot il toggle e' disarmato: se il pedale parte gia' a fondo corsa
-// il wah resta acceso (WAH ON) invece di spegnersi dopo 1 secondo.
-// Si arma risalendo almeno a SOGLIA_RIARMO.
-bool wahArmato = false;
 unsigned long inizioZero = 0;
 
 void disegna(bool connesso) {
@@ -112,27 +108,33 @@ void loop() {
   bool connesso = BLEMidiServer.isConnected();
   unsigned long ora = millis();
 
-  // Toggle del wah: pedale a fondo corsa (valore 0) tenuto per piu' di 1 secondo.
-  // Isteresi: dopo un toggle bisogna risalire almeno a SOGLIA_RIARMO per riarmare,
-  // cosi' il rumore dell'ADC a fondo corsa non fa commutare lo stato a ripetizione.
-  if (valore >= SOGLIA_RIARMO) wahArmato = true;
-  if (valore <= SOGLIA_FONDO) {
-    if (!inZero) {
-      inZero = true;
-      inizioZero = ora;
-      zeroGiaTrig = false;
-    } else if (wahArmato && !zeroGiaTrig && ora - inizioZero >= TEMPO_ZERO_WAH) {
-      wahAttivo = !wahAttivo;
-      zeroGiaTrig = true;
-      wahArmato = false;
+  // Auto-engage del wah: appena il pedale esce dal fondo corsa (valore > 0)
+  // il wah si accende; resta a fondo corsa per piu' di 1 secondo e si spegne.
+  if (valore > 0) {
+    inZero = false;
+    zeroGiaTrig = false;
+    if (!wahAttivo) {
+      wahAttivo = true;
       if (connesso) {
-        BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? 127 : 0);
+        BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, 127);
         inviatoStatoWah = true;
       }
     }
   } else {
-    inZero = false;
-    zeroGiaTrig = false;
+    if (!inZero) {
+      inZero = true;
+      inizioZero = ora;
+      zeroGiaTrig = false;
+    } else if (!zeroGiaTrig && ora - inizioZero >= TEMPO_ZERO_WAH) {
+      zeroGiaTrig = true;
+      if (wahAttivo) {
+        wahAttivo = false;
+        if (connesso) {
+          BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, 0);
+          inviatoStatoWah = true;
+        }
+      }
+    }
   }
 
   if (!connesso) {

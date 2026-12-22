@@ -111,15 +111,12 @@ print(s.read(8000).decode(errors='replace')); s.close()
 - **CC 11** (Expression) canale 1 inviato solo quando cambia; alla riconnessione
   viene reinviato subito il valore corrente (`ultimoValore = -1` quando
   disconnesso).
-- **Toggle wah (bypass)** su **CC 20** canale 1: tenendo il pedale a valore
-  <= 1 (fondo corsa) per più di **1000 ms** si alterna lo stato e si invia
-  `127 = WAH ON`, `0 = WAH OFF`. Alla connessione viene inviato anche lo stato
-  corrente del wah.
-  - Isteresi: dopo un toggle bisogna risalire almeno a valore 4
-    (`SOGLIA_RIARMO`) prima di poter riarmare, per evitare toggle ripetuti per
-    il rumore a fondo corsa.
-  - Al boot `wahArmato = false`: se il pedale parte già a fondo corsa il wah
-    resta ON e non commuta; bisogna risalire e poi tenere giù >1 s.
+- **Auto-engage wah (bypass)** su **CC 20** canale 1: appena il pedale esce
+  dal fondo corsa (valore > 0) il wah si accende (`127 = WAH ON`); restando a
+  fondo corsa (valore 0) per più di **1000 ms** si spegne (`0 = WAH OFF`).
+  Alla connessione viene inviato anche lo stato corrente del wah.
+  - Al boot il wah parte ON; se il pedale è già a 0 dopo 1 s si spegne, e si
+    riaccende al primo movimento.
   - Display: in alto a destra compare `WAH ON` / `WAH OFF` accanto a
     `BT: connesso`/`BT: in attesa`.
 - Display ridisegnato ogni ~60 ms; loop con `delay(5)`; nessun overflow noto.
