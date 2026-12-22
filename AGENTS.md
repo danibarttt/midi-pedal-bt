@@ -199,3 +199,13 @@ print(s.read(8000).decode(errors='replace')); s.close()
   Configurazione Bluetooth.
 - Bypass che commuta da solo: è lo sketch `tools/learn_cc20` caricato; ricaricare
   il firmware principale.
+
+## Nota importante sulle notifiche BLE MIDI (verificato)
+
+La libreria ESP32-BLE-MIDI usa un'unica characteristic per tutte le notifiche:
+se due `controlChange()` vengono chiamati nello stesso ciclo (es. CC 20 e poi
+CC 11), la seconda notifica può sovrascrivere la prima e il CC 20 va perso
+lato Mac (visibile come "in MIDI Monitor non arriva mai CC 20 = 0").
+Per questo dopo ogni invio del CC 20 c'è un `delay(10)` prima del CC 11
+successivo (anche alla connessione e al reinvio ritardato). Con questa pausa
+CC 20 = 0/127 arrivano regolarmente e il wah si accende/spegne correttamente.
