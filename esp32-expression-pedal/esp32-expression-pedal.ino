@@ -170,11 +170,13 @@ void loop() {
     if (!inviatoStatoWah) {
       BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? VALORE_WAH_ON : VALORE_WAH_OFF);
       inviatoStatoWah = true;
+      delay(10);
     }
     // Rinvia stato e posizione 500 ms dopo la connessione, quando le
     // notifiche BLE MIDI sono sicuramente attive sul lato Mac.
     if (reinvioStatoWah && ora - oraConnessione > 500) {
       BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? VALORE_WAH_ON : VALORE_WAH_OFF);
+      delay(10);
       BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC, valore);
       ultimoValore = valore;
       inviatoStatoWah = true;
