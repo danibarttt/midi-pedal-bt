@@ -154,6 +154,20 @@ print(s.read(8000).decode(errors='replace')); s.close()
   (valori CC da mappare su ON/AUTO/OFF) o trovare un altro parametro.
 - MIDI Monitor (Snoize, `brew install --cask midi-monitor`) usato per verificare
   CC 11 e CC 20: funziona, il dispositivo BLE MIDI è condiviso tra app.
+- **Assegnazione confermata da screenshot AmpliTube** (Impostazioni → CONTROL →
+  CONTROL CHANGE → PRESET, Receive Channel 1):
+  - `Wah Wah` → CC 11, Min 0%, Max 100%, Curve 5, Latch OFF
+  - `Wah Bypass` → CC 20, Min 0%, Max 100%, Curve 5, Latch OFF
+  - `Wah Bypass` è **invertito**: 0% = non bypassato (wah acceso),
+    100% = bypassato (wah spento). Per questo il firmware invia **0 = ON** e
+    **127 = OFF**.
+  - Nella finestra CONTROL CHANGE c'è il pulsante **LEARN** in basso a
+    sinistra; le assegnazioni per-preset sono sotto la sotto-scheda **PRESET**
+    (GLOBAL è l'altra).
+- **Skill Pi per riconfigurare il bypass**: `.pi/skills/wah-bypass/SKILL.md`
+  (comando `/skill:wah-bypass`), con guida utente e procedura completa;
+  include il trucco dello sketch `tools/learn_cc20` per il MIDI Learn del
+  CC 20 e il ripristino del firmware principale.
 
 ## Stato attuale / TODO
 
