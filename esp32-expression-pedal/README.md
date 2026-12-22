@@ -3,9 +3,10 @@
 Firmware per un pedale di espressione DIY basato su ESP32: legge un potenziometro
 (M-Audio EX-P) su GPIO34 e invia la posizione come MIDI Control Change 11
 (Expression), canale 1, valori 0-127, via Bluetooth LE MIDI.
-Un display OLED 0,96" I2C mostra lo stato Bluetooth (`BT: connesso` / `BT: in
-attesa`), lo stato del wah (`ACCESO` / `SPENTO` in grande) e in piccolo il
-valore MIDI corrente inviato (solo quando il wah è acceso).
+Un display OLED 0,96" I2C: se il Bluetooth non è collegato mostra solo
+`BT: in attesa`; quando è collegato mostra lo stato del wah (`ACCESO` /
+`SPENTO` in grande) e in piccolo il valore MIDI corrente inviato (solo quando
+il wah è acceso, altrimenti `MIDI --`).
 
 ## Hardware
 
@@ -141,7 +142,8 @@ più di 1 secondo. A ogni cambio di stato viene inviato un Control Change sul
 **CC 20** (canale 1). Attenzione: il parametro `Wah Bypass` di AmpliTube è
 invertito, quindi il firmware invia **0 = wah acceso** (non bypassato) e
 **127 = wah spento** (bypassato). Sul display
-compare `ACCESO` / `SPENTO` e, se acceso, il valore MIDI in piccolo.
+compare `ACCESO` / `SPENTO` e, se acceso, il valore MIDI in piccolo (lo stato
+Bluetooth non viene mostrato quando è connesso).
 
 In AmpliTube l'assegnazione va fatta nella schermata **Impostazioni → CONTROL →
 CONTROL CHANGE → PRESET**, sulla riga **Wah Bypass** con **CC 20** (Receive

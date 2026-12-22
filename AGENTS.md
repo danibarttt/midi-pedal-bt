@@ -9,9 +9,9 @@ Leggere prima di modificare qualsiasi cosa.
   e invia la posizione come **MIDI CC 11 (Expression), canale 1, 0-127** via
   **BLE MIDI**.
 - Display OLED 0,96" I2C 128x64 (SSD1306, 0x3C, funziona col driver SSD1306
-  di U8g2) che mostra solo: stato BT (`BT: connesso` / `BT: in attesa`),
+  di U8g2): se BT scollegato mostra solo `BT: in attesa`; se collegato mostra
   stato wah in grande (`ACCESO` / `SPENTO`) e valore MIDI corrente in piccolo
-  (`MIDI 64`, oppure `MIDI --` se spento).
+  (`MIDI 64`, oppure `MIDI --` se spento), senza stato BT.
 - Ricevente: MacBook, **AmpliTube 5 standalone**, controllo wah via MIDI Learn.
 - Repo GitHub: https://github.com/danibarttt/midi-pedal-bt (branch `main`,
   account `danibarttt`).
@@ -129,8 +129,9 @@ print(s.read(8000).decode(errors='replace')); s.close()
     notifiche BLE MIDI.
   - Al boot il wah parte ON; se il pedale è già a 0 dopo 1 s si spegne, e si
     riaccende al primo movimento.
-  - Display: `BT: connesso`/`BT: in attesa` in alto, `ACCESO`/`SPENTO` in
-    grande, `MIDI <valore>` in piccolo se acceso (`MIDI --` se spento).
+  - Display: se BT scollegato solo `BT: in attesa`; se collegato
+    `ACCESO`/`SPENTO` in grande e `MIDI <valore>` in piccolo se acceso
+    (`MIDI --` se spento).
 - Display ridisegnato ogni ~60 ms; loop con `delay(5)`; nessun overflow noto.
 
 ## AmpliTube 5 / macOS: cose imparate

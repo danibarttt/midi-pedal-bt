@@ -98,5 +98,6 @@ usa lo sketch temporaneo che invia SOLO CC 20.
   `tools/learn_cc20`; ricaricare il firmware principale.
 - Se il display resta nero: cavo/jumper del display o VCC/GND invertiti.
 - Se `raw`/valore non cambiano: filo del potenziometro allentato.
-- Il display mostra `BT: connesso`/`BT: in attesa` in alto,
-  `ACCESO`/`SPENTO` in grande e il valore `MIDI <n>` in piccolo (se acceso).
+- Il display mostra solo `BT: in attesa` se il Bluetooth è scollegato; se è
+  collegato mostra `ACCESO`/`SPENTO` in grande e `MIDI <n>` in piccolo (se
+  acceso).

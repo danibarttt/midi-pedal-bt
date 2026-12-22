@@ -59,8 +59,13 @@ void disegna(bool connesso) {
   char buf[16];
   display.clearBuffer();
 
-  display.setFont(u8g2_font_6x10_tf);
-  display.drawStr(0, 9, connesso ? "BT: connesso" : "BT: in attesa");
+  // Se il Bluetooth non e' collegato mostra solo lo stato BT
+  if (!connesso) {
+    display.setFont(u8g2_font_6x10_tf);
+    display.drawStr(25, 36, "BT: in attesa");
+    display.sendBuffer();
+    return;
+  }
 
   // Stato del wah in grande
   display.setFont(u8g2_font_10x20_tf);
