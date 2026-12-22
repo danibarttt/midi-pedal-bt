@@ -22,6 +22,8 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
 const int PIN_PEDALE = 34;      // ADC1, solo ingresso
 const int MIDI_CHANNEL = 0;     // canale 1 (la libreria conta da 0)
 const int MIDI_CC = 11;         // CC 11 = Expression
+const int MIDI_CC_WAH = 20;     // CC per accendere/spegnere il wah
+const unsigned long TEMPO_ZERO_WAH = 1000; // ms a fondo corsa per il toggle
 
 // Calibrazione: leggi min e max sul display muovendo il pedale
 // tutto su e tutto giu, poi scrivili qui
@@ -36,12 +38,20 @@ int minLetto = 4095;
 int maxLetto = 0;
 unsigned long ultimoDisegno = 0;
 
+// Stato del wah: si alterna tenendo il pedale a valore 0 per piu' di 1 secondo
+bool wahAttivo = true;
+bool inviatoStatoWah = false;
+bool inZero = false;
+bool zeroGiaTrig = false;
+unsigned long inizioZero = 0;
+
 void disegna(bool connesso) {
   char buf[16];
   display.clearBuffer();
 
   display.setFont(u8g2_font_6x10_tf);
   display.drawStr(0, 9, connesso ? "BT: connesso" : "BT: in attesa");
+  display.drawStr(82, 9, wahAttivo ? "WAH ON" : "WAH OFF");
 
   display.setFont(u8g2_font_logisoso24_tn);
   snprintf(buf, sizeof(buf), "%d", valore);
@@ -91,16 +101,43 @@ void loop() {
   if (INVERTI) valore = 127 - valore;
 
   bool connesso = BLEMidiServer.isConnected();
+  unsigned long ora = millis();
+
+  // Toggle del wah: pedale a valore 0 tenuto per piu' di 1 secondo
+  if (valore == 0) {
+    if (!inZero) {
+      inZero = true;
+      inizioZero = ora;
+      zeroGiaTrig = false;
+    } else if (!zeroGiaTrig && ora - inizioZero >= TEMPO_ZERO_WAH) {
+      wahAttivo = !wahAttivo;
+      zeroGiaTrig = true;
+      if (connesso) {
+        BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? 127 : 0);
+        inviatoStatoWah = true;
+      }
+    }
+  } else {
+    inZero = false;
+    zeroGiaTrig = false;
+  }
+
   if (!connesso) {
-    // Alla riconnessione rimanda subito il valore corrente
+    // Alla riconnessione rimanda subito il valore corrente e lo stato del wah
     ultimoValore = -1;
-  } else if (valore != ultimoValore) {
-    BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC, valore);
-    ultimoValore = valore;
+    inviatoStatoWah = false;
+  } else {
+    if (valore != ultimoValore) {
+      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC, valore);
+      ultimoValore = valore;
+    }
+    if (!inviatoStatoWah) {
+      BLEMidiServer.controlChange(MIDI_CHANNEL, MIDI_CC_WAH, wahAttivo ? 127 : 0);
+      inviatoStatoWah = true;
+    }
   }
 
   // Il display si aggiorna ogni 60 ms per non rallentare l'invio MIDI
-  unsigned long ora = millis();
   if (ora - ultimoDisegno > 60) {
     disegna(connesso);
     ultimoDisegno = ora;

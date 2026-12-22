@@ -125,15 +125,31 @@ e che l'indirizzo I2C sia 0x3C.
 ## Uso con macOS e AmpliTube 5
 
 1. Accendi la scheda (power bank o USB). Il display mostra `BT: in attesa`.
-2. Su macOS apri **Utility Audio MIDI** (Audio MIDI Setup) e nella finestra
-   **Configurazione MIDI** clicca `+` → **Nuovo dispositivo MIDI Bluetooth**
-   (o cerca il dispositivo BLE `Pedale Expr` dalle impostazioni Bluetooth,
-   secondo la versione di macOS).
-3. Collega `Pedale Expr`. Il display mostra `BT: connesso`.
-4. In AmpliTube 5 (standalone) abilita la porta MIDI del pedale nelle
-   impostazioni e usa **MIDI Learn** sul controllo wah, muovendo il pedale.
-5. Se il valore MIDI non arriva, controlla il canale (il firmware usa il
-   canale 1, CC 11) e che il dispositivo sia connesso a livello di sistema.
+2. Su macOS apri **Utility Audio MIDI** → menu **Finestra** → **Mostra MIDI
+   Studio** → icona **Bluetooth** nella barra strumenti (finestra
+   "Configurazione Bluetooth").
+3. Nella finestra Bluetooth MIDI seleziona il dispositivo trovato (spesso
+   mostrato con un UUID finché non è connesso) e clicca **Connetti**.
+   Il display mostra `BT: connesso`.
+4. In AmpliTube 5 (standalone) apri **AUDIO/MIDI** e imposta **MIDI Input**
+   su `ANY` (o seleziona il pedale). Usa **MIDI Learn** sul controllo wah
+   muovendo il pedale (canale 1, CC 11).
+5. Se il valore MIDI non arriva, controllalo con **MIDI Monitor** di Snoize
+   e verifica che il dispositivo sia connesso in Configurazione Bluetooth.
+
+## Spegnimento del wah (bypass)
+
+Tenendo il pedale a fondo corsa (valore MIDI 0) per più di 1 secondo, il
+firmware alterna lo stato del wah e invia un Control Change sul **CC 20**
+(canale 1): **127 = wah acceso**, **0 = wah spento**. Sul display compare
+`WAH ON` / `WAH OFF` in alto a destra.
+
+In AmpliTube assegnate il **CC 20** al bypass/on-off del blocco wah con il
+MIDI Learn (pannello CONTROL del wah). Alla connessione il firmware invia
+subito anche lo stato corrente del wah.
+
+Nota: se all'accensione il pedale è già a fondo corsa, dopo 1 secondo lo
+stato del wah viene commutato come previsto.
 
 ## Note sul comportamento
 
@@ -142,5 +158,8 @@ e che l'indirizzo I2C sia 0x3C.
 - Il filtro è una media mobile esponenziale (`0.85` vecchio + `0.15` nuovo).
 - Il display si ridisegna al massimo ogni 60 ms per non bloccare l'invio MIDI;
   l'invio del CC avviene comunque nel loop ogni ~5 ms.
-- Non sono stati verificati su hardware: comportamento reale del pedale,
-  accoppiamento Bluetooth con macOS, funzionamento con AmpliTube 5.
+- Verificato su hardware (prototipo con M-Audio EX-P, display 0,96", macOS):
+  lettura ADC, calibrazione, visualizzazione sul display, connessione BLE MIDI,
+  invio CC 11 e controllo del wah con MIDI Learn in AmpliTube 5.
+- Non verificati: uso prolungato con power bank e tenuta meccanica/stabilità
+  dell'enclosure (fuori ambito per ora).
